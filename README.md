@@ -1,0 +1,46 @@
+# PrevTech — Emissão de DIRF (cliente PWA)
+
+Site estático autocontido (sem CDN e sem dependências): `index.html`,
+`manifest.webmanifest`, `sw.js` e ícones. Fala com o servidor de licenças
+em `https://prevtech-license-server.onrender.com`.
+
+- **Portal do servidor:** `?instituto=<slug>` (ou `#/portal/<slug>`) —
+  consulta só com CPF + data de nascimento e baixa a DIRF em PDF.
+- **Área do instituto:** `#/instituto` — ativação com o código
+  `DIRF-XXXX-XXXX-XXXX`, configuração do portal, importação da planilha
+  `dados.xlsx` (ou .csv) + PDFs (ZIP, vários arquivos ou pasta) e lista
+  de documentos. A leitura do .xlsx e do ZIP é feita no navegador, sem
+  biblioteca externa; o envio vai em lotes de até 200 documentos.
+
+## Como publicar no GitHub Pages
+
+1. Criar um repositório **público** novo (sugestão: `prevtech-dirf`),
+   sem README inicial, e liberar o acesso do Muse a ele
+   (Only select repositories, mantendo os demais marcados).
+2. Subir estes arquivos na branch `main`:
+   `index.html`, `manifest.webmanifest`, `sw.js` e `icon.svg`
+   (e este README, opcional).
+3. No repositório: **Settings → Pages → Build and deployment →
+   Deploy from a branch → `main` / `(root)` → Save**.
+4. Em 1–2 minutos o sistema fica em
+   `https://domingos-neto.github.io/prevtech-dirf/`.
+
+Nenhum dado real fica neste repositório: os PDFs e a relação
+CPF + nascimento ficam só no servidor (banco privado), nunca na página.
+
+## Como o instituto usa
+
+1. Abrir `https://domingos-neto.github.io/prevtech-dirf/#/instituto`
+   e ativar com o código DIRF recebido na compra (vale para até
+   2 aparelhos, conforme a licença).
+2. Preencher nome do instituto, endereço do portal (slug), ano da DIRF,
+   marcar **Portal publicado** e salvar.
+3. Em **Importar documentos**, selecionar a planilha `dados.xlsx`
+   (colunas CPF, DATA_NASCIMENTO, NOME_ARQUIVO) e os PDFs — ZIP,
+   vários arquivos ou a pasta `originais`/`documentos` — e importar.
+   Conferir o relatório (importados, linhas sem PDF, PDFs sem linha).
+4. Copiar o **link de consulta** e divulgar aos servidores (site,
+   WhatsApp, mural com QR Code). O servidor informa só CPF e data de
+   nascimento e baixa a DIRF.
+5. Para pausar as consultas, desmarcar **Portal publicado** e salvar.
+   Se a licença vencer ou for bloqueada, o portal fecha sozinho.

@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrevTech — Emissão de DIRF</title>
+<meta name="description" content="Consulte e baixe sua DIRF (Demonstrativo do Imposto sobre a Renda Retido na Fonte) com CPF e data de nascimento.">
+<meta name="theme-color" content="#0a3560">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --navy:#0a3560; --navy-dark:#07263f; --orange:#f5820b; --orange-dark:#d96f04;
+    --bg:#f4f7fb; --card:#ffffff; --text:#1c2b3a; --muted:#5b6b7c;
+    --border:#d7e1ec; --ok:#137547; --ok-bg:#e7f4ec; --err:#b3261e; --err-bg:#fdecea;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;
+         padding:14px 16px;display:flex;align-items:center;gap:12px}
+  header img{width:46px;height:46px;border-radius:10px;background:#fff;padding:3px}
+  header .brand{font-size:1.35rem;font-weight:800;letter-spacing:.02em;line-height:1.1}
+  header .brand span{color:var(--orange)}
+  header .subtitle{font-size:.92rem;opacity:.88}
+  main{max-width:680px;margin:0 auto;padding:18px 14px 48px}
+  main.wide{max-width:860px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+        padding:20px 18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(10,53,96,.06)}
+  h1{font-size:1.5rem;margin:.1em 0 .4em;color:var(--navy)}
+  h2{font-size:1.18rem;margin:.1em 0 .6em;color:var(--navy)}
+  p{margin:.5em 0}
+  .muted{color:var(--muted)}
+  .small{font-size:.9rem}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text],input[type=date],input[type=number],input[type=file],select{
+    width:100%;font-size:1.05rem;padding:12px;border:1.5px solid var(--border);
+    border-radius:10px;background:#fff;color:var(--text)}
+  input:focus{outline:3px solid rgba(245,130,11,.35);border-color:var(--orange)}
+  .big-form label{font-size:1.15rem}
+  .big-form input{font-size:1.35rem;padding:16px;text-align:center;letter-spacing:.04em}
+  button,.btn{display:inline-block;border:0;border-radius:10px;cursor:pointer;
+    font-size:1.05rem;font-weight:700;padding:13px 20px;text-decoration:none;text-align:center}
+  .btn-primary{background:var(--orange);color:#fff;width:100%}
+  .btn-primary:hover{background:var(--orange-dark)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--border)}
+  .btn-danger{background:#fff;color:var(--err);border:1.5px solid #f0c4c0;padding:7px 12px;font-size:.92rem}
+  .btn-big{font-size:1.35rem;padding:18px 22px;border-radius:12px}
+  button:disabled{opacity:.55;cursor:wait}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .alert{border-radius:10px;padding:13px 15px;margin:14px 0;font-size:1.02rem}
+  .alert-error{background:var(--err-bg);color:var(--err);border:1px solid #f0c4c0}
+  .alert-ok{background:var(--ok-bg);color:var(--ok);border:1px solid #bfe3cf}
+  .alert-info{background:#eaf1f9;color:var(--navy);border:1px solid var(--border)}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .institute-name{font-size:1.3rem;font-weight:700;color:var(--navy)}
+  .year-badge{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;
+    padding:2px 14px;font-weight:700;margin-top:6px}
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .status-grid .item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .status-grid .item b{display:block;font-size:1.15rem;color:var(--navy)}
+  .status-grid .item span{font-size:.88rem;color:var(--muted)}
+  .link-box{display:flex;gap:8px}
+  .link-box input{flex:1;font-size:.95rem}
+  .link-box button{flex:0 0 auto}
+  progress{width:100%;height:20px;accent-color:var(--orange)}
+  .doc-list{max-height:380px;overflow:auto;border:1px solid var(--border);border-radius:10px}
+  .doc-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border)}
+  .doc-item:last-child{border-bottom:0}
+  .doc-item .meta{flex:1;min-width:0}
+  .doc-item .code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-item .sub{font-size:.85rem;color:var(--muted)}
+  ul.report{margin:8px 0;padding-left:20px}
+  ul.report li{margin:3px 0;word-break:break-word}
+  .check{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:600}
+  .check input{width:22px;height:22px;accent-color:var(--orange)}
+  footer{max-width:680px;margin:0 auto;padding:0 14px 30px;color:var(--muted);
+    font-size:.88rem;text-align:center}
+  footer a{color:var(--navy)}
+  .spinner{display:inline-block;width:20px;height:20px;border:3px solid var(--border);
+    border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite;
+    vertical-align:-4px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:520px){ .status-grid{grid-template-columns:1fr 1fr} h1{font-size:1.32rem} }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="PrevTech">
+  <div>
+    <div class="brand">PREV<span>TECH</span></div>
+    <div class="subtitle">Emissão de DIRF</div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Tela inicial (sem instituto no endereço) -->
+  <section id="view-home" class="hidden">
+    <div class="card center">
+      <h1>Baixe sua DIRF</h1>
+      <p>Demonstrativo do Imposto sobre a Renda Retido na Fonte.</p>
+      <p class="muted">O acesso é pelo <strong>link do seu instituto de previdência</strong>.
+      Se você recebeu um link ou QR Code do instituto, abra ele para consultar
+      seu documento com CPF e data de nascimento — sem senha e sem cadastro.</p>
+    </div>
+    <div class="card">
+      <h2>É do instituto de previdência?</h2>
+      <p class="muted">A equipe do instituto usa a área administrativa com o
+      código de licença para configurar o portal e importar os documentos.</p>
+      <a class="btn btn-navy" href="#/instituto">Área do instituto</a>
+    </div>
+  </section>
+
+  <!-- Portal público do servidor -->
+  <section id="view-portal" class="hidden">
+    <div class="card center" id="portal-loading">
+      <p><span class="spinner"></span><span id="portal-loading-text">Conectando ao servidor…</span></p>
+      <p class="muted small">Na primeira vez do dia pode levar até um minuto. Aguarde, por favor.</p>
+    </div>
+
+    <div class="card hidden" id="portal-error">
+      <h1>Consulta indisponível</h1>
+      <p id="portal-error-text">Não foi possível abrir a consulta agora.</p>
+      <button class="btn-primary" id="portal-retry" type="button">Tentar de novo</button>
+    </div>
+
+    <div class="card hidden" id="portal-form-card">
+      <div class="center">
+        <div class="institute-name" id="portal-institute-name"></div>
+        <div><span class="year-badge" id="portal-year"></span></div>
+        <h1 style="margin-top:14px">Baixe sua DIRF</h1>
+        <p class="muted">Informe seu CPF e sua data de nascimento.</p>
+      </div>
+      <form id="portal-form" class="big-form" autocomplete="off">
+        <label for="portal-cpf">CPF</label>
+        <input id="portal-cpf" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="000.000.000-00" maxlength="14" required>
+        <label for="portal-birth">Data de nascimento</label>
+        <input id="portal-birth" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="DD/MM/AAAA" maxlength="10" required>
+        <div class="alert alert-error hidden" id="portal-form-error" role="alert"></div>
+        <p style="margin-top:20px">
+          <button class="btn-primary btn-big" id="portal-submit" type="submit">Consultar</button>
+        </p>
+      </form>
+      <div class="hidden center" id="portal-success">
+        <div class="alert alert-ok">Documento localizado!</div>
+        <a class="btn btn-primary btn-big" id="portal-download" href="#" download>Baixar minha DIRF</a>
+        <p class="muted small" id="portal-download-note"></p>
+        <p><button class="btn-ghost" id="portal-again" type="button">Fazer outra consulta</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Área do instituto -->
+  <section id="view-institute" class="hidden">
+    <div class="card hidden" id="inst-loading">
+      <p><span class="spinner"></span>Conectando ao servidor…</p>
+      <p class="muted small">Na primeira vez do dia pode levar até um minuto.</p>
+    </div>
+
+    <div class="card hidden" id="inst-activation">
+      <h1>Área do instituto</h1>
+      <p class="muted">Ative este aparelho com o código de licença do
+      <strong>PrevTech — Emissão de DIRF</strong> recebido na compra.</p>
+      <form id="activation-form" autocomplete="off">
+        <label for="activation-code">Código de licença</label>
+        <input id="activation-code" type="text" autocomplete="off" spellcheck="false"
+               placeholder="DIRF-XXXX-XXXX-XXXX" maxlength="19" required
+               style="text-transform:uppercase;text-align:center;font-size:1.2rem;letter-spacing:.06em">
+        <div class="alert alert-error hidden" id="activation-error" role="alert"></div>
+        <p style="margin-top:18px">
+          <button class="btn-primary btn-big" id="activation-submit" type="submit">Ativar</button>
+        </p>
+      </form>
+      <p class="muted small">O código é só da equipe do instituto. Os servidores
+      consultam a DIRF apenas com CPF e data de nascimento, sem código.</p>
+    </div>
+
+    <div id="inst-panel" class="hidden">
+      <div class="card">
+        <h1 id="panel-title">Instituto</h1>
+        <div class="status-grid">
+          <div class="item"><b id="status-license-until">—</b><span>licença válida até</span></div>
+          <div class="item"><b id="status-documents">0</b><span>documentos importados</span></div>
+          <div class="item"><b id="status-portal">—</b><span>portal de consulta</span></div>
+          <div class="item"><b id="status-accesses">0</b><span>consultas realizadas</span></div>
+        </div>
+        <div class="alert alert-error hidden" id="panel-error" role="alert"></div>
+        <div class="row">
+          <button class="btn-ghost" id="panel-refresh" type="button">Atualizar</button>
+          <button class="btn-ghost" id="panel-logout" type="button">Sair deste aparelho</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Configuração do portal</h2>
+        <form id="config-form" autocomplete="off">
+          <label for="config-name">Nome do instituto (como aparece para o servidor)</label>
+          <input id="config-name" type="text" maxlength="160" placeholder="Ex.: Instituto de Previdência dos Servidores de …" required>
+          <label for="config-slug">Endereço do portal (sem espaços, só letras minúsculas, números e hífen)</label>
+          <input id="config-slug" type="text" maxlength="63" placeholder="ex.: instituto-exemplo" required
+                 style="text-transform:lowercase">
+          <label for="config-year">Ano da DIRF</label>
+          <input id="config-year" type="number" min="2000" max="2100" step="1" required>
+          <label class="check">
+            <input id="config-published" type="checkbox">
+            Portal publicado (servidores podem consultar)
+          </label>
+          <div class="alert alert-error hidden" id="config-error" role="alert"></div>
+          <div class="alert alert-ok hidden" id="config-ok">Configuração salva.</div>
+          <button class="btn-primary" id="config-submit" type="submit">Salvar configuração</button>
+        </form>
+        <div id="portal-link-block" class="hidden" style="margin-top:18px">
+          <label for="portal-link">Link de consulta para divulgar aos servidores</label>
+          <div class="link-box">
+            <input id="portal-link" type="text" readonly>
+            <button class="btn-navy" id="portal-link-copy" type="button">Copiar</button>
+          </div>
+          <p class="muted small" id="portal-link-note"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Importar documentos</h2>
+        <p class="muted">Selecione a planilha (<strong>dados.xlsx</strong> ou .csv, com as colunas
+        CPF, DATA_NASCIMENTO e NOME_ARQUIVO) e os PDFs — pode ser um arquivo
+        <strong>ZIP</strong>, vários PDFs ou a pasta inteira (<em>originais</em> ou <em>documentos</em>).
+        O sistema casa cada linha da planilha com o seu PDF e mostra um relatório no final.
+        Importar de novo substitui os documentos já existentes.</p>
+        <label for="import-sheet">1) Planilha (dados.xlsx ou .csv)</label>
+        <input id="import-sheet" type="file" accept=".xlsx,.csv">
+        <label for="import-files">2) PDFs (ZIP ou vários arquivos PDF)</label>
+        <input id="import-files" type="file" accept=".zip,.pdf" multiple>
+        <label for="import-folder">…ou selecione a pasta dos PDFs</label>
+        <input id="import-folder" type="file" webkitdirectory>
+        <div class="alert alert-info hidden" id="import-summary"></div>
+        <div class="alert alert-error hidden" id="import-error" role="alert"></div>
+        <p style="margin-top:16px">
+          <button class="btn-primary btn-big" id="import-start" type="button">Importar documentos</button>
+        </p>
+        <div class="hidden" id="import-progress-block">
+          <progress id="import-progress" value="0" max="100"></progress>
+          <p class="muted small" id="import-progress-text"></p>
+        </div>
+        <div class="hidden" id="import-report"></div>
+      </div>
+
+      <div class="card">
+        <h2>Documentos importados</h2>
+        <label for="documents-filter">Filtrar</label>
+        <input id="documents-filter" type="text" placeholder="Digite parte do código do documento">
+        <p class="muted small" id="documents-count"></p>
+        <div class="doc-list" id="documents-list"></div>
+        <div class="alert alert-error hidden" id="documents-error" role="alert"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>PrevTech — Emissão de DIRF<br>
+  <span id="footer-institute-link"><a href="#/instituto">Área do instituto</a></span></p>
+</footer>
+
+<script id="app">
+"use strict";
+/* PrevTech — Emissão de DIRF (cliente PWA)
+   Portal público: CPF + data de nascimento. Área do instituto: código DIRF.
+   Sem bibliotecas externas: leitura de .xlsx e .zip implementada aqui. */
+
+const API_BASE = "https://prevtech-license-server.onrender.com";
+const TOKEN_KEY = "prevtech-dirf-token";
+const DEVICE_KEY = "prevtech-dirf-device-id";
+const IMPORT_BATCH_SIZE = 200;
+
+/* ---------- Funções puras (também testadas fora do navegador) ---------- */
+
+function onlyDigits(value) {
+  return String(value == null ? "" : value).replace(/\D/g, "");
+}
+
+function maskCpf(value) {
+  const d = onlyDigits(value).slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return d.slice(0, 3) + "." + d.slice(3);
+  if (d.length <= 9) return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6);
+  return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6, 9) + "-" + d.slice(9);
+}
+
+function maskBirthDate(value) {
+  const d = onlyDigits(value).slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return d.slice(0, 2) + "/" + d.slice(2);
+  return d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4);
+}
+
+function maskLicenseCode(value) {
+  const clean = String(value == null ? "" : value).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+  return clean.replace(/(.{4})(?=.)/g, "$1-");
+}
+
+// Mesma normalização do servidor: ignora caminho, extensão, espaço antes
+// do .pdf, maiúsculas, acentos e espaços repetidos.
+function normalizeFileName(value) {
+  if (typeof value !== "string") return null;
+  const base = value.trim().split(/[\\/]/).pop() || "";
+  const name = base
+    .replace(/\s*\.pdf$/i, "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!name || name.length > 180) return null;
+  return name;
+}
+
+function normalizeHeaderKey(key) {
+  return String(key)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\s_]/g, "");
+}
+
+function pickField(row, names) {
+  const wanted = new Set(names.map(normalizeHeaderKey));
+  for (const key of Object.keys(row || {})) {
+    if (wanted.has(normalizeHeaderKey(key))) return row[key];
+  }
+  return undefined;
+}
+
+// CPF da planilha pode vir como número (perde zeros à esquerda).
+function cpfDigits(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const digits = String(Math.trunc(value)).padStart(11, "0");
+    return digits.length === 11 ? digits : null;
+  }
+  const digits = onlyDigits(value);
+  return digits.length === 11 ? digits : null;
+}
+
+// Nascimento em DD/MM/AAAA, AAAA-MM-DD, data/hora ISO ou serial do Excel
+// -> "AAAAMMDD" (para o código legado SHA-256(CPF+AAAAMMDD)).
+function birthDateToAaaammdd(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const date = new Date(Date.UTC(1899, 11, 30) + Math.trunc(value) * 86400000);
+    const year = date.getUTCFullYear();
+    if (year < 1900 || year > new Date().getUTCFullYear()) return null;
+    return String(year) +
+      String(date.getUTCMonth() + 1).padStart(2, "0") +
+      String(date.getUTCDate()).padStart(2, "0");
+  }
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().slice(0, 10);
+  let year, month, day;
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (m) { year = +m[1]; month = +m[2]; day = +m[3]; }
+  else {
+    m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+    if (!m) return null;
+    day = +m[1]; month = +m[2]; year = +m[3];
+  }
+  if (year < 1900 || year > new Date().getUTCFullYear()) return null;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return null;
+  }
+  return String(year) + String(month).padStart(2, "0") + String(day).padStart(2, "0");
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/* ---------- Leitor ZIP mínimo (stored + deflate) ---------- */
+
+async function inflateRaw(bytes) {
+  const stream = new DecompressionStream("deflate-raw");
+  const buffer = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+  return new Uint8Array(buffer);
+}
+
+// Retorna [{name, bytes}] de um ZIP (ArrayBuffer/Uint8Array).
+async function readZipEntries(input) {
+  const data = input instanceof Uint8Array ? input : new Uint8Array(input);
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  // Localiza o End Of Central Directory (assinatura PK\x05\x06).
+  let eocd = -1;
+  const minPos = Math.max(0, data.length - 22 - 65536);
+  for (let i = data.length - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Arquivo ZIP inválido.");
+  const total = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder("utf-8");
+  const entries = [];
+  for (let n = 0; n < total; n++) {
+    if (view.getUint32(offset, true) !== 0x02014b50) throw new Error("Arquivo ZIP inválido.");
+    const method = view.getUint16(offset + 10, true);
+    const compressedSize = view.getUint32(offset + 20, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true);
+    const commentLength = view.getUint16(offset + 32, true);
+    const localOffset = view.getUint32(offset + 42, true);
+    const name = decoder.decode(data.subarray(offset + 46, offset + 46 + nameLength));
+    offset += 46 + nameLength + extraLength + commentLength;
+    if (name.endsWith("/") || name.startsWith("__MACOSX/")) continue;
+    // Cabeçalho local: tamanhos de nome/extra podem diferir do central.
+    if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Arquivo ZIP inválido.");
+    const localNameLength = view.getUint16(localOffset + 26, true);
+    const localExtraLength = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = data.subarray(dataStart, dataStart + compressedSize);
+    let bytes;
+    if (method === 0) bytes = new Uint8Array(compressed);
+    else if (method === 8) bytes = await inflateRaw(compressed);
+    else throw new Error("ZIP com compressão não suportada (método " + method + ").");
+    entries.push({ name, bytes });
+  }
+  return entries;
+}
+
+/* ---------- Leitor .xlsx mínimo (sem biblioteca) ---------- */
+
+function decodeXmlEntities(text) {
+  return String(text)
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+
+// Texto de um <si> ou <is>: concatena todos os <t> (rich text).
+function xmlTextContent(fragment) {
+  let out = "";
+  const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+  let m;
+  while ((m = re.exec(fragment)) !== null) out += decodeXmlEntities(m[1]);
+  return out;
+}
+
+function columnIndexFromRef(ref) {
+  const letters = /^[A-Z]+/.exec(ref || "");
+  if (!letters) return null;
+  let index = 0;
+  for (const ch of letters[0]) index = index * 26 + (ch.charCodeAt(0) - 64);
+  return index - 1;
+}
+
+// Planilha .xlsx -> array de objetos {cabeçalho: valor} + nº da linha.
+// Valores: strings, números (CPF/serial de data ficam número, como o
+// servidor aceita) e booleanos.
+async function readXlsxRows(input) {
+  const entries = await readZipEntries(input);
+  const byName = new Map(entries.map((e) => [e.name.replace(/^\.\//, ""), e.bytes]));
+  const decoder = new TextDecoder("utf-8");
+
+  const sharedStrings = [];
+  const sharedBytes = byName.get("xl/sharedStrings.xml");
+  if (sharedBytes) {
+    const xml = decoder.decode(sharedBytes);
+    const re = /<si>([\s\S]*?)<\/si>/g;
+    let m;
+    while ((m = re.exec(xml)) !== null) sharedStrings.push(xmlTextContent(m[1]));
+  }
+
+  let sheetName = "xl/worksheets/sheet1.xml";
+  if (!byName.has(sheetName)) {
+    const candidate = Array.from(byName.keys()).find((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name));
+    if (!candidate) throw new Error("Planilha sem aba de dados.");
+    sheetName = candidate;
+  }
+  const sheetXml = decoder.decode(byName.get(sheetName));
+
+  const rawRows = []; // [{rowNumber, cells: Map(colIndex -> valor)}]
+  const rowRe = /<row\b([^>]*)>([\s\S]*?)<\/row>|<row\b([^>]*)\/>/g;
+  let rowMatch;
+  let fallbackRow = 0;
+  while ((rowMatch = rowRe.exec(sheetXml)) !== null) {
+    fallbackRow += 1;
+    const attrs = rowMatch[1] || rowMatch[3] || "";
+    const rAttr = /\br="(\d+)"/.exec(attrs);
+    const rowNumber = rAttr ? parseInt(rAttr[1], 10) : fallbackRow;
+    const inner = rowMatch[2] || "";
+    const cells = new Map();
+    const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let cellMatch;
+    let nextCol = 0;
+    while ((cellMatch = cellRe.exec(inner)) !== null) {
+      const cellAttrs = cellMatch[1] || "";
+      const cellInner = cellMatch[2] || "";
+      const refAttr = /\br="([A-Z]+\d+)"/.exec(cellAttrs);
+      const col = refAttr ? columnIndexFromRef(refAttr[1]) : nextCol;
+      nextCol = (col == null ? nextCol : col) + 1;
+      if (col == null) continue;
+      const typeAttr = /\bt="([^"]+)"/.exec(cellAttrs);
+      const type = typeAttr ? typeAttr[1] : "n";
+      let value = null;
+      if (type === "inlineStr") {
+        value = xmlTextContent(cellInner);
+      } else {
+        const vMatch = /<v>([\s\S]*?)<\/v>/.exec(cellInner);
+        if (vMatch) {
+          const raw = decodeXmlEntities(vMatch[1]);
+          if (type === "s") value = sharedStrings[parseInt(raw, 10)] != null ? sharedStrings[parseInt(raw, 10)] : "";
+          else if (type === "str" || type === "e") value = raw;
+          else if (type === "b") value = raw === "1" || raw.toLowerCase() === "true";
+          else {
+            const num = Number(raw);
+            value = Number.isFinite(num) ? num : raw;
+          }
+        }
+      }
+      if (value !== null && value !== "") cells.set(col, value);
+    }
+    if (cells.size > 0) rawRows.push({ rowNumber, cells });
+  }
+
+  if (rawRows.length === 0) return [];
+  const headerRow = rawRows[0];
+  const headers = new Map(); // colIndex -> cabeçalho
+  for (const [col, value] of headerRow.cells) {
+    const header = String(value).trim();
+    if (header) headers.set(col, header);
+  }
+  const rows = [];
+  for (const raw of rawRows.slice(1)) {
+    const data = {};
+    let hasValue = false;
+    for (const [col, header] of headers) {
+      if (raw.cells.has(col)) {
+        const value = raw.cells.get(col);
+        data[header] = typeof value === "string" ? value.trim() : value;
+        if (data[header] !== "") hasValue = true;
+      }
+    }
+    if (hasValue) rows.push({ rowNumber: raw.rowNumber, data });
+  }
+  return rows;
+}
+
+/* ---------- Leitor .csv mínimo ---------- */
+
+function parseCsvRows(text) {
+  const clean = String(text).replace(/^\uFEFF/, "");
+  const firstLine = clean.split(/\r?\n/, 1)[0] || "";
+  const delimiter = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ";" : ",";
+  const table = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (clean[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += ch;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch === delimiter) { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && clean[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      table.push(row); row = [];
+    } else field += ch;
+  }
+  if (field !== "" || row.length > 0) { row.push(field); table.push(row); }
+  const nonEmpty = table
+    .map((cells, index) => ({ rowNumber: index + 1, cells }))
+    .filter(({ cells }) => cells.some((c) => String(c).trim() !== ""));
+  if (nonEmpty.length === 0) return [];
+  const headers = nonEmpty[0].cells.map((h) => String(h).trim());
+  return nonEmpty.slice(1).map(({ rowNumber, cells }) => {
+    const data = {};
+    headers.forEach((header, i) => {
+      if (header) data[header] = String(cells[i] == null ? "" : cells[i]).trim();
+    });
+    return { rowNumber, data };
+  });
+}
+
+/* ---------- Casamento planilha ↔ arquivos e lotes ---------- */
+
+// rows: [{rowNumber, data}] da planilha; files: [{fileName, bytes}]
+// Retorna pares casados e sobras, para montar os lotes de importação.
+async function matchRowsToFiles(rows, files) {
+  const fileByKey = new Map(); // nome normalizado -> arquivo (primeiro)
+  const leftoverFiles = [];
+  for (const file of files) {
+    const key = normalizeFileName(file.fileName);
+    if (!key || fileByKey.has(key)) leftoverFiles.push(file);
+    else fileByKey.set(key, file);
+  }
+  const pairs = [];
+  const leftoverRows = [];
+  for (const row of rows) {
+    const rawFileName = pickField(row.data, ["nomeArquivo", "fileName", "fileCode", "arquivo"]);
+    const matchKey = typeof rawFileName === "string" ? normalizeFileName(rawFileName) : null;
+    let file = matchKey ? fileByKey.get(matchKey) : undefined;
+    if (!file) {
+      // Pasta documentos: nome do PDF é SHA-256(CPF + AAAAMMDD).
+      const cpf = cpfDigits(pickField(row.data, ["cpf"]));
+      const birth = birthDateToAaaammdd(pickField(row.data, ["dataNascimento", "birthDate", "nascimento"]));
+      if (cpf && birth) file = fileByKey.get(await sha256Hex(cpf + birth));
+    }
+    if (file) {
+      fileByKey.delete(normalizeFileName(file.fileName));
+      pairs.push({ row, file });
+    } else {
+      leftoverRows.push(row);
+    }
+  }
+  for (const file of fileByKey.values()) leftoverFiles.push(file);
+  return { pairs, leftoverRows, leftoverFiles };
+}
+
+// Lotes de até `size` pares; sobras vão em lotes finais para o servidor
+// reportar (linhas sem arquivo e arquivos sem linha).
+function buildImportBatches(pairs, leftoverRows, leftoverFiles, size) {
+  const batches = [];
+  for (let i = 0; i < pairs.length; i += size) {
+    const slice = pairs.slice(i, i + size);
+    batches.push({ rows: slice.map((p) => p.row), files: slice.map((p) => p.file) });
+  }
+  const maxLeftover = Math.max(leftoverRows.length, leftoverFiles.length);
+  for (let i = 0; i < maxLeftover; i += size) {
+    batches.push({
+      rows: leftoverRows.slice(i, i + size),
+      files: leftoverFiles.slice(i, i + size),
+    });
+  }
+  return batches;
+}
+
+const REJECTION_LABELS = {
+  invalid_file_name: "nome de arquivo inválido",
+  invalid_cpf: "CPF inválido",
+  invalid_birth_date: "data de nascimento inválida",
+  duplicate_file_name: "duas linhas para o mesmo nome de arquivo (homônimos?)",
+  duplicate_person: "pessoa repetida na planilha",
+  file_not_found: "PDF não encontrado",
+  source_code_in_use: "arquivo já pertence a outra pessoa",
+  duplicate_file: "arquivo repetido",
+  invalid_content: "conteúdo do arquivo inválido",
+  pdf_too_large: "PDF grande demais",
+  invalid_pdf: "arquivo não é um PDF válido",
+  row_not_found: "sem linha correspondente na planilha",
+};
+
+function rejectionLabel(reason) {
+  return REJECTION_LABELS[reason] || reason;
+}
+
+/* ---------- Comunicação com o servidor ---------- */
+
+class ApiError extends Error {
+  constructor(message, options) {
+    super(message);
+    this.status = options && options.status;
+    this.code = options && options.code;
+    this.network = Boolean(options && options.network);
+  }
+}
+
+async function api(path, options) {
+  const opts = options || {};
+  const controller = new AbortController();
+  // O servidor gratuito "dorme" sem uso e pode levar ~1 minuto para acordar.
+  const timeoutMs = opts.timeoutMs || 90000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let response;
+  try {
+    response = await fetch(API_BASE + path, {
+      method: opts.method || "GET",
+      headers: Object.assign(
+        opts.body !== undefined ? { "content-type": "application/json" } : {},
+        opts.token ? { authorization: "Bearer " + opts.token } : {}
+      ),
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    throw new ApiError(
+      "Não foi possível falar com o servidor. Ele pode estar acordando — aguarde um pouco e tente de novo.",
+      { network: true }
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  let data = null;
+  try { data = await response.json(); } catch (_) { /* resposta sem JSON */ }
+  if (!response.ok || !data || data.ok !== true) {
+    throw new ApiError(
+      (data && data.message) || "Algo não deu certo. Tente de novo em instantes.",
+      { status: response.status, code: data && data.error }
+    );
+  }
+  return data;
+}
+
+/* ---------- Interface ---------- */
+
+function $(id) { return document.getElementById(id); }
+function show(el) { el.classList.remove("hidden"); }
+function hide(el) { el.classList.add("hidden"); }
+function showError(el, message) { el.textContent = message; show(el); }
+
+function formatDateBr(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("pt-BR");
+}
+
+function formatBytes(bytes) {
+  if (!bytes && bytes !== 0) return "";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+}
+
+function portalSlugFromUrl() {
+  const hash = window.location.hash || "";
+  const hashMatch = /^#\/portal\/([a-z0-9-]+)/i.exec(hash);
+  if (hashMatch) return hashMatch[1].toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("instituto") || params.get("slug");
+  return slug ? slug.trim().toLowerCase() : null;
+}
+
+function currentRoute() {
+  if (/^#\/instituto/.test(window.location.hash || "")) return "institute";
+  if (portalSlugFromUrl()) return "portal";
+  return "home";
+}
+
+/* ----- Portal público ----- */
+
+let portalSlug = null;
+
+async function loadPortal() {
+  hide($("portal-error")); hide($("portal-form-card")); show($("portal-loading"));
+  try {
+    const data = await api("/v1/dirf/portal/" + encodeURIComponent(portalSlug));
+    $("portal-institute-name").textContent = data.institute.displayName;
+    $("portal-year").textContent = "DIRF " + data.institute.year;
+    hide($("portal-loading")); show($("portal-form-card"));
+    hide($("portal-success")); show($("portal-form"));
+    $("portal-cpf").focus();
+  } catch (err) {
+    hide($("portal-loading"));
+    $("portal-error-text").textContent = err.network
+      ? err.message
+      : "Consulta indisponível no momento. Confira o link recebido ou procure o instituto de previdência.";
+    show($("portal-error"));
+  }
+}
+
+async function submitPortal(event) {
+  event.preventDefault();
+  const errorBox = $("portal-form-error");
+  hide(errorBox);
+  const cpf = onlyDigits($("portal-cpf").value);
+  const birth = $("portal-birth").value.trim();
+  if (cpf.length !== 11) {
+    showError(errorBox, "Confira o CPF: são 11 números.");
+    return;
+  }
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(birth)) {
+    showError(errorBox, "Confira a data de nascimento no formato DD/MM/AAAA.");
+    return;
+  }
+  const button = $("portal-submit");
+  button.disabled = true;
+  button.textContent = "Consultando…";
+  try {
+    const data = await api("/v1/dirf/portal/" + encodeURIComponent(portalSlug) + "/consult", {
+      method: "POST",
+      body: { cpf, birthDate: birth },
+    });
+    const link = $("portal-download");
+    link.href = API_BASE + data.downloadUrl;
+    const minutes = Math.max(1, Math.round((data.expiresInSeconds || 300) / 60));
+    $("portal-download-note").textContent =
+      "O link de download vale por " + minutes + " minutos. Se passar, consulte de novo.";
+    hide($("portal-form")); show($("portal-success"));
+  } catch (err) {
+    showError(errorBox, err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Consultar";
+  }
+}
+
+/* ----- Área do instituto ----- */
+
+function getDeviceId() {
+  let id = localStorage.getItem(DEVICE_KEY);
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() :
+      "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+    localStorage.setItem(DEVICE_KEY, id);
+  }
+  return id;
+}
+
+function deviceName() {
+  const ua = navigator.userAgent || "";
+  if (/Android/i.test(ua)) return "Celular Android";
+  if (/iPhone|iPad/i.test(ua)) return "iPhone/iPad";
+  if (/Windows/i.test(ua)) return "Computador Windows";
+  if (/Macintosh/i.test(ua)) return "Computador Mac";
+  if (/Linux/i.test(ua)) return "Computador Linux";
+  return "Aparelho do instituto";
+}
+
+let instituteState = null; // resposta de GET /v1/dirf/institute
+let documentsCache = [];
+
+async function loadInstitute() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  hide($("inst-activation")); hide($("inst-panel"));
+  if (!token) { show($("inst-activation")); return; }
+  show($("inst-loading"));
+  try {
+    instituteState = await api("/v1/dirf/institute", { token });
+    hide($("inst-loading"));
+    renderPanel();
+    show($("inst-panel"));
+    loadDocuments();
+  } catch (err) {
+    hide($("inst-loading"));
+    if (err.status === 401 || err.status === 403) {
+      localStorage.removeItem(TOKEN_KEY);
+      show($("inst-activation"));
+      showError($("activation-error"), err.message);
+    } else {
+      show($("inst-panel"));
+      showError($("panel-error"), err.message);
+    }
+  }
+}
+
+function renderPanel() {
+  if (!instituteState) return;
+  const { license, institute, documentCount } = instituteState;
+  $("panel-title").textContent = institute ? institute.displayName : (license.customerName || "Instituto");
+  $("status-license-until").textContent = formatDateBr(license.expiresAt);
+  $("status-documents").textContent = String(documentCount || 0);
+  $("status-portal").textContent = institute ? (institute.published ? "Publicado" : "Pausado") : "Não configurado";
+  $("status-accesses").textContent = String(institute ? institute.accessCount || 0 : 0);
+  hide($("panel-error"));
+
+  if (institute) {
+    $("config-name").value = institute.displayName;
+    $("config-slug").value = institute.slug;
+    $("config-year").value = institute.year;
+    $("config-published").checked = Boolean(institute.published);
+    const link = window.location.origin + window.location.pathname +
+      "?instituto=" + encodeURIComponent(institute.slug);
+    $("portal-link").value = link;
+    $("portal-link-note").textContent = institute.published
+      ? "Divulgue este link (site, WhatsApp, mural com QR Code). O servidor consulta só com CPF e data de nascimento."
+      : "O portal está pausado: marque “Portal publicado” e salve para liberar as consultas.";
+    show($("portal-link-block"));
+  } else {
+    if (!$("config-year").value) $("config-year").value = new Date().getFullYear() - 1;
+    hide($("portal-link-block"));
+  }
+}
+
+async function submitActivation(event) {
+  event.preventDefault();
+  const errorBox = $("activation-error");
+  hide(errorBox);
+  const code = $("activation-code").value.trim().toUpperCase();
+  const button = $("activation-submit");
+  button.disabled = true;
+  button.textContent = "Ativando… (pode levar até um minuto)";
+  try {
+    const data = await api("/v1/licenses/activate", {
+      method: "POST",
+      body: { code, deviceId: getDeviceId(), deviceName: deviceName(), product: "dirf" },
+    });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    await loadInstitute();
+  } catch (err) {
+    showError(errorBox, err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Ativar";
+  }
+}
+
+async function submitConfig(event) {
+  event.preventDefault();
+  const errorBox = $("config-error");
+  hide(errorBox); hide($("config-ok"));
+  const button = $("config-submit");
+  button.disabled = true;
+  try {
+    await api("/v1/dirf/institute", {
+      method: "PUT",
+      token: localStorage.getItem(TOKEN_KEY),
+      body: {
+        displayName: $("config-name").value.trim(),
+        slug: $("config-slug").value.trim().toLowerCase(),
+        year: Number($("config-year").value),
+        published: $("config-published").checked,
+      },
+    });
+    instituteState = await api("/v1/dirf/institute", { token: localStorage.getItem(TOKEN_KEY) });
+    renderPanel();
+    show($("config-ok"));
+  } catch (err) {
+    showError(errorBox, err.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadDocuments() {
+  const errorBox = $("documents-error");
+  hide(errorBox);
+  try {
+    const data = await api("/v1/dirf/institute/documents", { token: localStorage.getItem(TOKEN_KEY) });
+    documentsCache = data.documents || [];
+    renderDocuments();
+  } catch (err) {
+    showError(errorBox, err.message);
+  }
+}
+
+function renderDocuments() {
+  const filter = $("documents-filter").value.trim().toLowerCase();
+  const list = $("documents-list");
+  list.innerHTML = "";
+  const filtered = documentsCache.filter((doc) =>
+    !filter || doc.sourceCode.toLowerCase().includes(filter));
+  $("documents-count").textContent = documentsCache.length === 0
+    ? "Nenhum documento importado ainda."
+    : filtered.length + " de " + documentsCache.length + " documento(s)" +
+      (filtered.length > 200 ? " — mostrando os 200 primeiros, use o filtro" : "");
+  for (const doc of filtered.slice(0, 200)) {
+    const item = document.createElement("div");
+    item.className = "doc-item";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const code = document.createElement("div");
+    code.className = "code";
+    code.textContent = doc.sourceCode.length > 40 ? doc.sourceCode.slice(0, 40) + "…" : doc.sourceCode;
+    code.title = doc.sourceCode;
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.textContent = formatBytes(doc.sizeBytes) + " · atualizado em " + formatDateBr(doc.updatedAt);
+    meta.appendChild(code); meta.appendChild(sub);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn-danger";
+    del.textContent = "Excluir";
+    del.addEventListener("click", () => deleteDocument(doc, del));
+    item.appendChild(meta); item.appendChild(del);
+    list.appendChild(item);
+  }
+}
+
+async function deleteDocument(doc, button) {
+  if (!window.confirm("Excluir este documento? O servidor não conseguirá mais baixar a DIRF dele.")) return;
+  button.disabled = true;
+  try {
+    await api("/v1/dirf/institute/documents/" + encodeURIComponent(doc.id), {
+      method: "DELETE",
+      token: localStorage.getItem(TOKEN_KEY),
+    });
+    documentsCache = documentsCache.filter((d) => d.id !== doc.id);
+    renderDocuments();
+    instituteState = await api("/v1/dirf/institute", { token: localStorage.getItem(TOKEN_KEY) });
+    renderPanel();
+  } catch (err) {
+    showError($("documents-error"), err.message);
+    button.disabled = false;
+  }
+}
+
+/* ----- Importação ----- */
+
+async function readSpreadsheet(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".csv")) return parseCsvRows(await file.text());
+  if (name.endsWith(".xlsx")) return readXlsxRows(await file.arrayBuffer());
+  throw new Error("Planilha em formato não suportado. Use dados.xlsx ou .csv.");
+}
+
+async function collectPdfFiles(fileList) {
+  const files = [];
+  for (const file of fileList) {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".zip")) {
+      const entries = await readZipEntries(await file.arrayBuffer());
+      for (const entry of entries) {
+        if (!entry.name.toLowerCase().endsWith(".pdf")) continue;
+        files.push({ fileName: entry.name.split(/[\\/]/).pop(), bytes: entry.bytes });
+      }
+    } else if (lower.endsWith(".pdf")) {
+      files.push({ fileName: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+    }
+  }
+  return files;
+}
+
+function selectedImportFiles() {
+  const fromFiles = Array.from($("import-files").files || []);
+  const fromFolder = Array.from($("import-folder").files || [])
+    .filter((f) => f.name.toLowerCase().endsWith(".pdf"));
+  return fromFiles.concat(fromFolder);
+}
+
+function updateImportSummary() {
+  const sheet = $("import-sheet").files[0];
+  const pdfs = selectedImportFiles();
+  const box = $("import-summary");
+  if (!sheet && pdfs.length === 0) { hide(box); return; }
+  const parts = [];
+  if (sheet) parts.push("Planilha: " + sheet.name);
+  if (pdfs.length) {
+    const zips = pdfs.filter((f) => f.name.toLowerCase().endsWith(".zip")).length;
+    parts.push(pdfs.length + " arquivo(s) selecionado(s)" + (zips ? " (inclui ZIP)" : ""));
+  }
+  box.textContent = parts.join(" · ");
+  show(box);
+}
+
+async function runImport() {
+  const errorBox = $("import-error");
+  const reportBox = $("import-report");
+  hide(errorBox); hide(reportBox); reportBox.innerHTML = "";
+  const sheetFile = $("import-sheet").files[0];
+  const pdfInputs = selectedImportFiles();
+  if (!instituteState || !instituteState.institute) {
+    showError(errorBox, "Salve a configuração do instituto antes de importar.");
+    return;
+  }
+  if (!sheetFile) { showError(errorBox, "Selecione a planilha (dados.xlsx ou .csv)."); return; }
+  if (pdfInputs.length === 0) { showError(errorBox, "Selecione os PDFs (ZIP, arquivos ou pasta)."); return; }
+
+  const button = $("import-start");
+  const progressBlock = $("import-progress-block");
+  const progress = $("import-progress");
+  const progressText = $("import-progress-text");
+  button.disabled = true;
+  show(progressBlock);
+  progress.value = 0;
+  try {
+    progressText.textContent = "Lendo a planilha…";
+    const rows = await readSpreadsheet(sheetFile);
+    if (rows.length === 0) throw new Error("A planilha não tem linhas de dados.");
+    const headersOk = ["cpf", "dataNascimento", "nomeArquivo"].every(
+      (field) => pickField(rows[0].data, [field]) !== undefined);
+    if (!headersOk) {
+      throw new Error("A planilha precisa das colunas CPF, DATA_NASCIMENTO e NOME_ARQUIVO.");
+    }
+    progressText.textContent = "Lendo os PDFs…";
+    const files = await collectPdfFiles(pdfInputs);
+    if (files.length === 0) throw new Error("Nenhum PDF encontrado nos arquivos selecionados.");
+
+    progressText.textContent = "Casando planilha com os PDFs…";
+    const { pairs, leftoverRows, leftoverFiles } = await matchRowsToFiles(rows, files);
+    const batches = buildImportBatches(pairs, leftoverRows, leftoverFiles, IMPORT_BATCH_SIZE);
+
+    const totals = {
+      imported: 0, created: 0, replaced: 0,
+      rejectedRows: [], rejectedFiles: [], duplicateContentWarnings: [],
+    };
+    let sentPairs = 0;
+    for (let i = 0; i < batches.length; i++) {
+      const batch = batches[i];
+      progressText.textContent =
+        "Enviando lote " + (i + 1) + " de " + batches.length +
+        " (" + sentPairs + " de " + pairs.length + " documentos casados)…";
+      const data = await api("/v1/dirf/institute/import", {
+        method: "POST",
+        token: localStorage.getItem(TOKEN_KEY),
+        timeoutMs: 240000,
+        body: {
+          rows: batch.rows.map((r) => r.data),
+          files: batch.files.map((f) => ({
+            fileName: f.fileName,
+            contentBase64: bytesToBase64(f.bytes),
+          })),
+        },
+      });
+      const report = data.report;
+      totals.imported += report.imported;
+      totals.created += report.created;
+      totals.replaced += report.replaced;
+      for (const rejected of report.rejectedRows) {
+        const original = batch.rows[rejected.row - 1];
+        totals.rejectedRows.push({
+          rowNumber: original ? original.rowNumber : rejected.row,
+          fileName: rejected.fileName,
+          reason: rejected.reason,
+        });
+      }
+      for (const rejected of report.rejectedFiles) totals.rejectedFiles.push(rejected);
+      for (const warning of report.duplicateContentWarnings || []) {
+        totals.duplicateContentWarnings.push(warning);
+      }
+      sentPairs += Math.min(batch.rows.length, batch.files.length);
+      progress.value = Math.round(((i + 1) / batches.length) * 100);
+    }
+    progressText.textContent = "Importação concluída.";
+    renderImportReport(totals, rows.length, files.length);
+    instituteState = await api("/v1/dirf/institute", { token: localStorage.getItem(TOKEN_KEY) });
+    renderPanel();
+    loadDocuments();
+  } catch (err) {
+    showError(errorBox, err.message);
+    progressText.textContent = "";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function reportList(title, items, formatItem) {
+  if (items.length === 0) return "";
+  const shown = items.slice(0, 100).map((item) => "<li>" + formatItem(item) + "</li>").join("");
+  const more = items.length > 100
+    ? "<li>… e mais " + (items.length - 100) + " item(ns).</li>" : "";
+  return "<p><strong>" + title + " (" + items.length + ")</strong></p><ul class=\"report\">" +
+    shown + more + "</ul>";
+}
+
+function escapeHtml(text) {
+  return String(text == null ? "" : text)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderImportReport(totals, totalRows, totalFiles) {
+  const box = $("import-report");
+  const rowsWithoutFile = totals.rejectedRows.filter((r) => r.reason === "file_not_found");
+  const filesWithoutRow = totals.rejectedFiles.filter((f) => f.reason === "row_not_found");
+  const otherRows = totals.rejectedRows.filter((r) => r.reason !== "file_not_found");
+  const otherFiles = totals.rejectedFiles.filter((f) => f.reason !== "row_not_found");
+  let html = "<div class=\"alert " + (totals.imported > 0 ? "alert-ok" : "alert-error") + "\">" +
+    "<strong>" + totals.imported + " documento(s) importado(s)</strong> " +
+    "(" + totals.created + " novo(s), " + totals.replaced + " substituído(s)) " +
+    "de " + totalRows + " linha(s) da planilha e " + totalFiles + " PDF(s)." +
+    "</div>";
+  html += reportList("Linhas sem PDF correspondente", rowsWithoutFile, (r) =>
+    "Linha " + r.rowNumber + (r.fileName ? " — " + escapeHtml(r.fileName) : ""));
+  html += reportList("PDFs sem linha na planilha", filesWithoutRow, (f) =>
+    escapeHtml(f.fileName || "(sem nome)"));
+  html += reportList("Linhas rejeitadas", otherRows, (r) =>
+    "Linha " + r.rowNumber + (r.fileName ? " — " + escapeHtml(r.fileName) : "") +
+    ": " + escapeHtml(rejectionLabel(r.reason)));
+  html += reportList("Arquivos rejeitados", otherFiles, (f) =>
+    escapeHtml(f.fileName || "(sem nome)") + ": " + escapeHtml(rejectionLabel(f.reason)));
+  html += reportList("Atenção: PDFs com conteúdo idêntico", totals.duplicateContentWarnings, (w) =>
+    escapeHtml(w.fileName) + " é igual a " + escapeHtml(w.duplicateOf));
+  box.innerHTML = html;
+  show(box);
+}
+
+/* ----- Inicialização / rotas ----- */
+
+function render() {
+  const route = currentRoute();
+  $("main").classList.toggle("wide", route === "institute");
+  hide($("view-home")); hide($("view-portal")); hide($("view-institute"));
+  if (route === "portal") {
+    portalSlug = portalSlugFromUrl();
+    show($("view-portal"));
+    loadPortal();
+  } else if (route === "institute") {
+    show($("view-institute"));
+    loadInstitute();
+  } else {
+    show($("view-home"));
+  }
+}
+
+function init() {
+  $("portal-cpf").addEventListener("input", (e) => { e.target.value = maskCpf(e.target.value); });
+  $("portal-birth").addEventListener("input", (e) => { e.target.value = maskBirthDate(e.target.value); });
+  $("portal-form").addEventListener("submit", submitPortal);
+  $("portal-retry").addEventListener("click", loadPortal);
+  $("portal-again").addEventListener("click", () => {
+    hide($("portal-success")); show($("portal-form"));
+    $("portal-cpf").value = ""; $("portal-birth").value = "";
+    $("portal-cpf").focus();
+  });
+
+  $("activation-code").addEventListener("input", (e) => { e.target.value = maskLicenseCode(e.target.value); });
+  $("activation-form").addEventListener("submit", submitActivation);
+  $("config-form").addEventListener("submit", submitConfig);
+  $("config-slug").addEventListener("input", (e) => {
+    e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+  });
+  $("portal-link-copy").addEventListener("click", async () => {
+    const input = $("portal-link");
+    try {
+      await navigator.clipboard.writeText(input.value);
+      $("portal-link-copy").textContent = "Copiado!";
+      setTimeout(() => { $("portal-link-copy").textContent = "Copiar"; }, 2000);
+    } catch (_) {
+      input.select();
+      document.execCommand("copy");
+    }
+  });
+  $("panel-refresh").addEventListener("click", loadInstitute);
+  $("panel-logout").addEventListener("click", () => {
+    localStorage.removeItem(TOKEN_KEY);
+    instituteState = null;
+    documentsCache = [];
+    loadInstitute();
+  });
+  $("documents-filter").addEventListener("input", renderDocuments);
+  $("import-sheet").addEventListener("change", updateImportSummary);
+  $("import-files").addEventListener("change", updateImportSummary);
+  $("import-folder").addEventListener("change", updateImportSummary);
+  $("import-start").addEventListener("click", runImport);
+
+  window.addEventListener("hashchange", render);
+  render();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* PWA é opcional */ });
+  }
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+}
+
+// Exportado para os testes das funções puras fora do navegador.
+if (typeof globalThis !== "undefined") {
+  globalThis.PrevTechDirf = {
+    maskCpf, maskBirthDate, maskLicenseCode, normalizeFileName, cpfDigits,
+    birthDateToAaaammdd, readZipEntries, readXlsxRows, parseCsvRows,
+    matchRowsToFiles, buildImportBatches, bytesToBase64, rejectionLabel,
+  };
+}
+</script>
+</body>
+</html>
