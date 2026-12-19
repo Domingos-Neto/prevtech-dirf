@@ -4,7 +4,7 @@
    Nunca cacheia respostas da API nem PDFs: qualquer requisição para
    outro domínio (servidor de licenças) ou não-GET passa direto. */
 
-const CACHE_NAME = "prevtech-dirf-shell-v1";
+const CACHE_NAME = "prevtech-dirf-shell-v2";
 const SHELL = [
   "./",
   "index.html",
