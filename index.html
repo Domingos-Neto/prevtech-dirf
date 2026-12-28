@@ -66,9 +66,9 @@
   .status-grid .item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
   .status-grid .item b{display:block;font-size:1.15rem;color:var(--navy)}
   .status-grid .item span{font-size:.88rem;color:var(--muted)}
-  .link-box{display:flex;gap:8px}
+  .link-box{display:flex;gap:8px;align-items:stretch}
   .link-box input{flex:1;font-size:.95rem}
-  .link-box button{flex:0 0 auto}
+  .link-box button{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 16px}
   progress{width:100%;height:20px;accent-color:var(--orange)}
   .doc-list{max-height:380px;overflow:auto;border:1px solid var(--border);border-radius:10px}
   .doc-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border)}
@@ -91,14 +91,20 @@
   .file-btn{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1.5px dashed var(--border);
     border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:600;color:var(--navy);min-height:48px;margin:0}
   .file-btn:hover{border-color:var(--orange)}
-  .file-btn .fname{color:var(--muted);font-weight:400;font-size:.92rem;overflow-wrap:anywhere}
+  .file-btn [data-file-label]{white-space:nowrap;flex:none}
+  .file-btn .fname{color:var(--muted);font-weight:400;font-size:.92rem;min-width:0;overflow-wrap:anywhere}
+  @media (max-width:720px){
+    .file-btn{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px}
+    .file-btn .fname{font-size:.9rem}
+  }
   input[type=file].sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
   .ico{width:18px;height:18px;flex:none;vertical-align:-3px}
   button .ico,.btn .ico{margin-right:7px}
   h2 .ico{color:var(--orange);margin-right:8px;width:20px;height:20px}
   .doc-item .title{font-weight:700;color:var(--navy)}
-  .link-text{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-all;background:var(--bg);
-    border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:.95rem}
+  .link-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);
+    border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:.95rem;
+    display:flex;align-items:center;min-height:48px}
   .modal-backdrop{position:fixed;inset:0;background:rgba(7,38,63,.55);display:flex;
     align-items:center;justify-content:center;padding:18px;z-index:50}
   .modal{background:#fff;border-radius:16px;padding:22px 20px;max-width:420px;width:100%;
@@ -166,7 +172,7 @@
     .row{align-items:stretch;gap:.7rem}
     .row>*{min-width:0}
     .row>.shrink{width:auto}
-    .link-box{flex-wrap:wrap}
+    .link-box{flex-wrap:nowrap}
     .link-box input{font-size:1rem}
     .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
     th,td{font-size:1rem;padding:.75rem}
@@ -248,7 +254,7 @@
                placeholder="Ex.: 15/03/1980" maxlength="10" required>
         <div class="alert alert-error hidden" id="portal-form-error" role="alert"></div>
         <p style="margin-top:20px">
-          <button class="btn-primary btn-big" id="portal-submit" type="submit">Consultar</button>
+          <button class="btn-primary btn-big" id="portal-submit" type="submit" data-ico="search">Consultar</button>
         </p>
       </form>
       <div class="hidden center" id="portal-success">
@@ -846,6 +852,7 @@ const ICONS = {
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
 };
 function iconSvg(name) {
@@ -956,7 +963,7 @@ async function submitPortal(event) {
     showError(errorBox, err.message);
   } finally {
     button.disabled = false;
-    button.textContent = "Consultar";
+    button.innerHTML = iconSvg("search") + "Consultar";
   }
 }
 
