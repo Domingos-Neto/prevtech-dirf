@@ -194,21 +194,28 @@
     footer{max-width:100%;font-size:.95rem;padding:0 1rem 2rem}
   }
 
-  /* ---------- Botão flutuante "Informações" + painel (29/12/2026) ----------
-     Fixo no canto inferior direito, compacto (px, para não crescer com a
-     fonte raiz ampliada do celular). Fica abaixo dos modais (z-index 50/60)
-     e o rodapé ganha respiro embaixo para nada ficar escondido atrás dele. */
-  .info-fab{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));
-    bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;
-    display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;
-    border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 15px;
-    min-height:42px;font-size:15px;font-weight:700;line-height:1;
+  /* ---------- Botões flutuantes "Como usar" + "Informações" (29/12/2026) ----------
+     Fixos lado a lado no canto inferior direito, compactos (px, para não
+     crescer com a fonte raiz ampliada do celular). Aparecem só nas telas
+     de login/consulta (inicial, portal do segurado e ativação do
+     instituto) — nunca no painel do instituto logado. Ficam abaixo dos
+     modais (z-index 50/60) e o rodapé ganha respiro embaixo para nada
+     ficar escondido atrás deles. */
+  .fab-bar{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;
+    display:flex;gap:8px;max-width:calc(100vw - 24px)}
+  .info-fab{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;
+    border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 13px;
+    min-height:42px;font-size:14.5px;font-weight:700;line-height:1;white-space:nowrap;
     box-shadow:0 6px 18px rgba(7,38,63,.35)}
   .info-fab:hover{background:var(--navy-dark)}
   .info-fab:focus-visible{outline:3px solid rgba(245,130,11,.55);outline-offset:2px}
-  .info-fab .ico{width:19px;height:19px;color:var(--orange);margin-right:0}
+  .info-fab .ico{width:18px;height:18px;color:var(--orange);margin-right:0}
+  @media (max-width:360px){ .info-fab{padding:9px 10px;font-size:13.5px;gap:5px} }
   footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-  #info-modal{z-index:60}
+  #info-modal,#help-modal{z-index:60}
+  .info-modal ol{margin:.4em 0;padding-left:22px}
+  .info-modal ol li{margin:.45em 0}
   .info-modal{max-width:540px;max-height:88dvh;overflow-y:auto;text-align:left;position:relative}
   .info-modal h3{color:var(--navy);font-size:1.05rem;margin:1em 0 .3em}
   .info-modal p{margin:.4em 0}
@@ -235,17 +242,11 @@
       <h1>Baixe seu informe de rendimentos</h1>
       <p>Entrega online do comprovante de rendimentos para servidores ativos, aposentados e pensionistas do RPPS.</p>
       <p class="muted small">Informe de rendimentos (antiga DIRF).</p>
-      <p class="muted">O acesso é pelo <strong>link do seu instituto de previdência</strong> —
-      esta página sozinha não consulta documento nenhum.</p>
-      <p class="muted">1. Abra o link ou QR Code divulgado pelo instituto (site, WhatsApp ou mural).<br>
-      2. Informe seu CPF e sua data de nascimento — sem senha e sem cadastro.<br>
-      3. Baixe seu informe de rendimentos em PDF.</p>
-      <p class="muted">Não tem o link? Peça ao instituto de previdência do seu município.</p>
+      <p class="muted">O acesso é pelo <strong>link do seu instituto de previdência</strong>.</p>
     </div>
     <div class="card">
       <h2 data-ico="building">É do instituto de previdência?</h2>
-      <p class="muted">A equipe do instituto usa a área administrativa com o
-      código de licença para configurar o portal e importar os documentos.</p>
+      <p class="muted">A equipe entra com o código de licença.</p>
       <a class="btn btn-navy" href="#/instituto">Área do instituto</a>
     </div>
   </section>
@@ -411,9 +412,66 @@
   </div>
 </div>
 
-<button class="info-fab" id="info-open" type="button" data-ico="info"
-        aria-haspopup="dialog" aria-controls="info-modal"
-        aria-label="Informações: o que mudou com o fim da DIRF">Informações</button>
+<div class="fab-bar hidden" id="fab-bar">
+  <button class="info-fab" id="help-open" type="button" data-ico="help"
+          aria-haspopup="dialog" aria-controls="help-modal"
+          aria-label="Como usar: passo a passo">Como usar</button>
+  <button class="info-fab" id="info-open" type="button" data-ico="info"
+          aria-haspopup="dialog" aria-controls="info-modal"
+          aria-label="Informações: o que mudou com o fim da DIRF">Informações</button>
+</div>
+
+<div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal info-modal">
+    <button class="info-close" id="help-close" type="button" aria-label="Fechar como usar">&times;</button>
+    <h2 id="help-title">Como usar</h2>
+
+    <div id="help-segurado">
+      <h3>Para baixar o seu informe</h3>
+      <ol>
+        <li>Abra o <strong>link ou QR Code divulgado pelo seu instituto</strong> de
+        previdência (site, WhatsApp ou mural). Esta página sozinha, sem o link
+        do instituto, não consulta documento nenhum.</li>
+        <li>Na tela de consulta, informe seu <strong>CPF</strong> e sua
+        <strong>data de nascimento</strong> — sem senha, sem cadastro e sem código.</li>
+        <li>Toque em <strong>Consultar</strong> e depois em
+        <strong>Baixar meu informe</strong> para salvar o PDF. O link de
+        download vale por <strong>5 minutos</strong>; se passar do tempo,
+        consulte de novo.</li>
+      </ol>
+      <h3>Não conseguiu?</h3>
+      <p>Confira o CPF e a data de nascimento digitados e se abriu o link
+      completo do seu instituto. Se não tem o link ou o documento não for
+      localizado, procure o <strong>instituto de previdência do seu
+      município</strong> — é a equipe dele que confere o cadastro e os
+      documentos importados.</p>
+    </div>
+
+    <div id="help-instituto" class="hidden">
+      <h3>Para a equipe do instituto</h3>
+      <ol>
+        <li><strong>Ative este aparelho</strong> com o código de licença recebido
+        na compra (ele continua começando com <strong>DIRF-</strong>). O código
+        é só da equipe — nunca é digitado pelo servidor.</li>
+        <li><strong>Configure o portal</strong>: nome do instituto, endereço do
+        portal, ano do informe e o interruptor de publicação. Salve a
+        configuração.</li>
+        <li><strong>Importe os documentos</strong>: a planilha de beneficiários
+        (dados.xlsx ou .csv) e os PDFs já gerados pelo instituto (ZIP, vários
+        arquivos ou a pasta inteira). Confira o relatório ao final.</li>
+        <li><strong>Divulgue o link de consulta</strong> (site, WhatsApp, mural
+        com QR Code). O servidor abre o link e baixa o informe só com CPF e
+        data de nascimento.</li>
+      </ol>
+      <p>Este sistema não gera a declaração nem calcula valores: ele
+      disponibiliza o PDF do informe já gerado pelo instituto.</p>
+    </div>
+
+    <p style="margin-top:18px">
+      <button class="btn-navy" id="help-close-bottom" type="button" style="width:100%">Fechar</button>
+    </p>
+  </div>
+</div>
 
 <div class="modal-backdrop hidden" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
   <div class="modal info-modal">
@@ -917,6 +975,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
 };
 function iconSvg(name) {
   return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -1058,22 +1117,28 @@ let documentsCache = [];
 async function loadInstitute() {
   const token = localStorage.getItem(TOKEN_KEY);
   hide($("inst-activation")); hide($("inst-panel"));
-  if (!token) { show($("inst-activation")); return; }
+  // Botões flutuantes só na tela de ativação/login; somem no carregamento
+  // e no painel do instituto logado.
+  setFabBar(false);
+  if (!token) { show($("inst-activation")); setFabBar(true, "institute-login"); return; }
   show($("inst-loading"));
   try {
     instituteState = await api("/v1/dirf/institute", { token });
     hide($("inst-loading"));
     renderPanel();
     show($("inst-panel"));
+    setFabBar(false);
     await loadDocuments();
   } catch (err) {
     hide($("inst-loading"));
     if (err.status === 401 || err.status === 403) {
       localStorage.removeItem(TOKEN_KEY);
       show($("inst-activation"));
+      setFabBar(true, "institute-login");
       showError($("activation-error"), err.message);
     } else {
       show($("inst-panel"));
+      setFabBar(false);
       showError($("panel-error"), err.message);
     }
   }
@@ -1211,18 +1276,45 @@ function renderDocuments() {
   }
 }
 
-/* Painel "Informações" (botão flutuante): abre no toque e fecha no X,
-   clicando fora ou com Esc; o foco volta para o botão ao fechar. */
-function openInfo() {
-  show($("info-modal"));
-  document.body.style.overflow = "hidden";
-  $("info-close").focus();
-}
-function closeInfo() {
+/* Botões flutuantes "Como usar" + "Informações" (29/12/2026): aparecem
+   só nas telas de login/consulta — inicial, portal do segurado e ativação
+   do instituto. No painel do instituto logado eles somem (a equipe já
+   conhece a mudança e os botões cobriam os cartões). Os painéis abrem no
+   toque e fecham no X, clicando fora ou com Esc; o foco volta para o
+   botão que abriu. Trocar de tela/estado fecha qualquer painel aberto. */
+let fabContext = "home"; // "home" | "portal" | "institute-login"
+let fabOpener = null;
+
+function closeHelpModals(restoreFocus) {
   hide($("info-modal"));
+  hide($("help-modal"));
   document.body.style.overflow = "";
-  $("info-open").focus();
+  if (restoreFocus && fabOpener && !$("fab-bar").classList.contains("hidden")) {
+    fabOpener.focus();
+  }
+  fabOpener = null;
 }
+function setFabBar(visible, context) {
+  if (context) fabContext = context;
+  if (visible) show($("fab-bar"));
+  else { hide($("fab-bar")); closeHelpModals(false); }
+}
+function openHelpModal(modalId, closeId, opener) {
+  closeHelpModals(false);
+  fabOpener = opener;
+  show($(modalId));
+  document.body.style.overflow = "hidden";
+  $(closeId).focus();
+}
+function openInfo() { openHelpModal("info-modal", "info-close", $("info-open")); }
+function closeInfo() { closeHelpModals(true); }
+function openHelp() {
+  const institute = fabContext === "institute-login";
+  $("help-instituto").classList.toggle("hidden", !institute);
+  $("help-segurado").classList.toggle("hidden", institute);
+  openHelpModal("help-modal", "help-close", $("help-open"));
+}
+function closeHelp() { closeHelpModals(true); }
 
 function confirmModal(title, text) {
   return new Promise((resolve) => {
@@ -1471,15 +1563,22 @@ function render() {
   $("footer-institute-link").classList.toggle("hidden", route === "institute");
   $("main").classList.toggle("wide", route === "institute");
   hide($("view-home")); hide($("view-portal")); hide($("view-institute"));
+  // Trocar de tela fecha os painéis; os botões flutuantes ficam nas telas
+  // de login/consulta. Na rota do instituto, quem decide é loadInstitute()
+  // (ativação mostra, painel esconde).
+  closeHelpModals(false);
   if (route === "portal") {
     portalSlug = portalSlugFromUrl();
     show($("view-portal"));
+    setFabBar(true, "portal");
     loadPortal();
   } else if (route === "institute") {
     show($("view-institute"));
+    setFabBar(false);
     loadInstitute();
   } else {
     show($("view-home"));
+    setFabBar(true, "home");
   }
 }
 
@@ -1534,8 +1633,16 @@ function init() {
   $("info-modal").addEventListener("click", (e) => {
     if (e.target === $("info-modal")) closeInfo();
   });
+  $("help-open").addEventListener("click", openHelp);
+  $("help-close").addEventListener("click", closeHelp);
+  $("help-close-bottom").addEventListener("click", closeHelp);
+  $("help-modal").addEventListener("click", (e) => {
+    if (e.target === $("help-modal")) closeHelp();
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("info-modal").classList.contains("hidden")) closeInfo();
+    if (e.key !== "Escape") return;
+    if (!$("info-modal").classList.contains("hidden")) closeInfo();
+    else if (!$("help-modal").classList.contains("hidden")) closeHelp();
   });
 
   window.addEventListener("hashchange", render);
