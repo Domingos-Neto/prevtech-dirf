@@ -193,6 +193,30 @@
     .legend{font-size:.95rem}
     footer{max-width:100%;font-size:.95rem;padding:0 1rem 2rem}
   }
+
+  /* ---------- Botão flutuante "Informações" + painel (29/12/2026) ----------
+     Fixo no canto inferior direito, compacto (px, para não crescer com a
+     fonte raiz ampliada do celular). Fica abaixo dos modais (z-index 50/60)
+     e o rodapé ganha respiro embaixo para nada ficar escondido atrás dele. */
+  .info-fab{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;
+    display:inline-flex;align-items:center;gap:7px;background:var(--navy);color:#fff;
+    border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 15px;
+    min-height:42px;font-size:15px;font-weight:700;line-height:1;
+    box-shadow:0 6px 18px rgba(7,38,63,.35)}
+  .info-fab:hover{background:var(--navy-dark)}
+  .info-fab:focus-visible{outline:3px solid rgba(245,130,11,.55);outline-offset:2px}
+  .info-fab .ico{width:19px;height:19px;color:var(--orange);margin-right:0}
+  footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  #info-modal{z-index:60}
+  .info-modal{max-width:540px;max-height:88dvh;overflow-y:auto;text-align:left;position:relative}
+  .info-modal h3{color:var(--navy);font-size:1.05rem;margin:1em 0 .3em}
+  .info-modal p{margin:.4em 0}
+  .info-close{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:40px;
+    padding:0;border-radius:50%;background:var(--bg);color:var(--navy);
+    border:1.5px solid var(--border);font-size:20px;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center}
+  .info-close:focus-visible{outline:3px solid rgba(245,130,11,.55);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -384,6 +408,43 @@
       <button class="btn-ghost" id="confirm-cancel" type="button">Cancelar</button>
       <button class="btn-danger" id="confirm-ok" type="button" style="background:var(--err);color:#fff;border-color:var(--err)">Excluir</button>
     </div>
+  </div>
+</div>
+
+<button class="info-fab" id="info-open" type="button" data-ico="info"
+        aria-haspopup="dialog" aria-controls="info-modal"
+        aria-label="Informações: o que mudou com o fim da DIRF">Informações</button>
+
+<div class="modal-backdrop hidden" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+  <div class="modal info-modal">
+    <button class="info-close" id="info-close" type="button" aria-label="Fechar informações">&times;</button>
+    <h2 id="info-title">Informações</h2>
+
+    <h3>O que mudou</h3>
+    <p>A DIRF foi substituída pelo eSocial e pela EFD-Reinf para fatos
+    geradores a partir de 01/01/2025 (IN RFB nº 2.043/2021, art. 3º, § 1º,
+    com redação da IN RFB nº 2.181/2024).</p>
+
+    <h3>O que continua</h3>
+    <p>O comprovante de rendimentos da pessoa física continua obrigatório
+    (IN RFB nº 2.060/2021), com entrega até 26/02/2027 referente ao
+    ano-calendário 2026. É esse documento — o informe de rendimentos — que
+    você baixa aqui.</p>
+
+    <h3>Como baixar o seu informe</h3>
+    <p>Na tela de consulta, informe apenas o seu <strong>CPF</strong> e a sua
+    <strong>data de nascimento</strong>. Não precisa de senha nem de código:
+    o código de licença é só da equipe do instituto.</p>
+
+    <h3>Para o instituto</h3>
+    <p>Este sistema <strong>não gera a declaração nem calcula valores</strong>:
+    ele disponibiliza para download o PDF do informe já gerado pelo
+    instituto. O código de licença do instituto continua começando com
+    <strong>DIRF-</strong>, mesmo com o novo nome do sistema.</p>
+
+    <p style="margin-top:18px">
+      <button class="btn-navy" id="info-close-bottom" type="button" style="width:100%">Fechar</button>
+    </p>
   </div>
 </div>
 
@@ -855,6 +916,7 @@ const ICONS = {
   trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 };
 function iconSvg(name) {
   return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -1147,6 +1209,19 @@ function renderDocuments() {
     item.appendChild(meta); item.appendChild(del);
     list.appendChild(item);
   }
+}
+
+/* Painel "Informações" (botão flutuante): abre no toque e fecha no X,
+   clicando fora ou com Esc; o foco volta para o botão ao fechar. */
+function openInfo() {
+  show($("info-modal"));
+  document.body.style.overflow = "hidden";
+  $("info-close").focus();
+}
+function closeInfo() {
+  hide($("info-modal"));
+  document.body.style.overflow = "";
+  $("info-open").focus();
 }
 
 function confirmModal(title, text) {
@@ -1452,6 +1527,16 @@ function init() {
   $("import-files").addEventListener("change", updateImportSummary);
   $("import-folder").addEventListener("change", updateImportSummary);
   $("import-start").addEventListener("click", runImport);
+
+  $("info-open").addEventListener("click", openInfo);
+  $("info-close").addEventListener("click", closeInfo);
+  $("info-close-bottom").addEventListener("click", closeInfo);
+  $("info-modal").addEventListener("click", (e) => {
+    if (e.target === $("info-modal")) closeInfo();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("info-modal").classList.contains("hidden")) closeInfo();
+  });
 
   window.addEventListener("hashchange", render);
   render();

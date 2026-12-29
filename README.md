@@ -17,6 +17,14 @@ em `https://prevtech-license-server.onrender.com`.
   `dados.xlsx` (ou .csv) + PDFs (ZIP, vários arquivos ou pasta) e lista
   de documentos. A leitura do .xlsx e do ZIP é feita no navegador, sem
   biblioteca externa; o envio vai em lotes de até 200 documentos.
+- **Botão flutuante "Informações":** visível em todas as telas (consulta,
+  ativação e painel do instituto); abre um painel explicando o fim da DIRF
+  (substituída pelo eSocial e pela EFD-Reinf para fatos geradores a partir
+  de 01/01/2025 — IN RFB nº 2.043/2021, art. 3º, § 1º, com redação da
+  IN RFB nº 2.181/2024), a continuidade do comprovante de rendimentos da
+  pessoa física (IN RFB nº 2.060/2021, entrega até 26/02/2027 referente ao
+  ano-calendário 2026), como baixar com CPF + data de nascimento e que o
+  código do instituto continua começando com DIRF-.
 
 ## Como publicar no GitHub Pages
 
