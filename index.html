@@ -274,6 +274,53 @@
     .panel-top .row .btn-small{min-height:2.5rem;font-size:.95rem;padding:.5rem .6rem}
     h2{font-size:1.15rem}
   }
+
+  /* ---------- Correção da tela quebrada na lista (29/12/2026) ----------
+     Prints do Domingos: Ver PDF / Substituir PDF / Excluir lado a lado
+     estouravam a largura, o cartão deslocava para a esquerda, o Excluir
+     ficava cortado e a página ganhava rolagem horizontal. Agora o item
+     é em coluna (dados em cima, ações embaixo) e as ações são uma
+     grade de 2 colunas que sempre cabe no cartão: Ver e Substituir
+     lado a lado, Excluir embaixo ocupando a largura toda. Vale para
+     celular 360-430px e para o modo largura-desktop encolhida (fonte
+     raiz 30px); em tela larga de verdade volta a ser linha. */
+  html,body{max-width:100%;overflow-x:clip}
+  .card,.doc-list,.doc-item,.modal{max-width:100%;min-width:0}
+  .doc-list{overflow:hidden}
+  .doc-item{flex-direction:column;align-items:stretch;gap:8px}
+  .doc-item .meta{flex:none;width:100%;min-width:0}
+  .doc-item .sub{overflow-wrap:anywhere}
+  .doc-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px;width:100%;min-width:0}
+  .doc-actions button{width:100%;min-width:0;max-width:100%;
+    min-height:max(44px,2.75rem);padding:8px 6px;font-size:.92rem;
+    line-height:1.15;white-space:normal;overflow-wrap:anywhere;
+    display:inline-flex;align-items:center;justify-content:center}
+  .doc-actions button .ico{margin-right:5px}
+  .doc-actions .btn-danger{grid-column:1/-1}
+  .pagination{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;gap:8px}
+  .pagination button{min-width:0;max-width:100%;white-space:normal;
+    min-height:max(44px,2.75rem);padding:8px 10px;font-size:.92rem}
+  #documents-prev{justify-self:start}
+  #documents-next{justify-self:end}
+  .pagination .page-info{text-align:center;min-width:0}
+  .modal{width:100%;max-width:min(420px,100%)}
+  .modal-backdrop{padding:14px}
+  .modal p{overflow-wrap:anywhere}
+  .row>*{min-width:0}
+  .status-grid .item{min-width:0}
+  .status-grid .item b{overflow-wrap:anywhere}
+  .license-bar>span{min-width:0;overflow-wrap:anywhere}
+  header>div{min-width:0}
+  footer .footer-dev{color:var(--navy);font-weight:600}
+  @media (min-width:721px) and (min-aspect-ratio:3/5){
+    .doc-item{flex-direction:row;align-items:center}
+    .doc-item .meta{flex:1 1 auto;width:auto}
+    .doc-actions{display:flex;width:auto;flex:none}
+    .doc-actions button{width:auto;min-height:40px;padding:7px 11px}
+    .doc-actions .btn-danger{grid-column:auto}
+  }
 </style>
 </head>
 <body>
@@ -573,6 +620,7 @@
 
 <footer>
   <p>PrevTech — Portal do Informe de Rendimentos<br>
+  <span class="footer-dev">Desenvolvido por Domingos Barroso Neto — Técnico Previdenciário</span><br>
   <span id="footer-institute-link"><a href="#/instituto">Área do instituto</a></span></p>
 </footer>
 
@@ -1676,6 +1724,9 @@ function updateFileLabels() {
 }
 
 function updateImportSummary() {
+  // Selecionar arquivos limpa o erro anterior (ex.: "Selecione a
+  // planilha") para ele não ficar na tela durante/depois da importação.
+  hide($("import-error"));
   updateFileLabels();
   const sheet = $("import-sheet").files[0];
   const pdfs = selectedImportFiles();
