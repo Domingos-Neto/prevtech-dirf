@@ -1,11 +1,17 @@
-# PrevTech — Emissão de DIRF (cliente PWA)
+# PrevTech — Portal do Informe de Rendimentos (cliente PWA)
+
+Entrega online do comprovante de rendimentos para servidores ativos,
+aposentados e pensionistas do RPPS (antigo Emissão de DIRF). O sistema
+não gera declaração nem calcula valores: disponibiliza o PDF do informe
+já gerado pelo instituto, com consulta por CPF + data de nascimento.
+A URL, o repositório e o prefixo do código de licença (DIRF-) não mudam.
 
 Site estático autocontido (sem CDN e sem dependências): `index.html`,
 `manifest.webmanifest`, `sw.js` e ícones. Fala com o servidor de licenças
 em `https://prevtech-license-server.onrender.com`.
 
 - **Portal do servidor:** `?instituto=<slug>` (ou `#/portal/<slug>`) —
-  consulta só com CPF + data de nascimento e baixa a DIRF em PDF.
+  consulta só com CPF + data de nascimento e baixa o informe de rendimentos em PDF.
 - **Área do instituto:** `#/instituto` — ativação com o código
   `DIRF-XXXX-XXXX-XXXX`, configuração do portal, importação da planilha
   `dados.xlsx` (ou .csv) + PDFs (ZIP, vários arquivos ou pasta) e lista
@@ -31,9 +37,9 @@ CPF + nascimento ficam só no servidor (banco privado), nunca na página.
 ## Como o instituto usa
 
 1. Abrir `https://domingos-neto.github.io/prevtech-dirf/#/instituto`
-   e ativar com o código DIRF recebido na compra (vale para até
+   e ativar com o código recebido na compra — ele continua começando com DIRF- (vale para até
    2 aparelhos, conforme a licença).
-2. Preencher nome do instituto, endereço do portal (slug), ano da DIRF,
+2. Preencher nome do instituto, endereço do portal (slug), ano do informe,
    marcar **Portal publicado** e salvar.
 3. Em **Importar documentos**, selecionar a planilha `dados.xlsx`
    (colunas CPF, DATA_NASCIMENTO, NOME_ARQUIVO) e os PDFs — ZIP,
@@ -41,6 +47,6 @@ CPF + nascimento ficam só no servidor (banco privado), nunca na página.
    Conferir o relatório (importados, linhas sem PDF, PDFs sem linha).
 4. Copiar o **link de consulta** e divulgar aos servidores (site,
    WhatsApp, mural com QR Code). O servidor informa só CPF e data de
-   nascimento e baixa a DIRF.
+   nascimento e baixa o informe de rendimentos.
 5. Para pausar as consultas, desmarcar **Portal publicado** e salvar.
    Se a licença vencer ou for bloqueada, o portal fecha sozinho.

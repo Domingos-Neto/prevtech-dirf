@@ -1,10 +1,10 @@
 "use strict";
-/* PrevTech — Emissão de DIRF: service worker.
+/* PrevTech — Portal do Informe de Rendimentos: service worker.
    Cacheia SOMENTE o app shell (página, manifesto e ícones).
    Nunca cacheia respostas da API nem PDFs: qualquer requisição para
    outro domínio (servidor de licenças) ou não-GET passa direto. */
 
-const CACHE_NAME = "prevtech-dirf-shell-v6";
+const CACHE_NAME = "prevtech-dirf-shell-v7";
 const SHELL = [
   "./",
   "index.html",

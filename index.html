@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrevTech — Emissão de DIRF</title>
-<meta name="description" content="Consulte e baixe sua DIRF (Demonstrativo do Imposto sobre a Renda Retido na Fonte) com CPF e data de nascimento.">
+<title>PrevTech — Portal do Informe de Rendimentos</title>
+<meta name="description" content="Entrega online do comprovante de rendimentos para servidores ativos, aposentados e pensionistas do RPPS: consulte e baixe seu informe de rendimentos com CPF e data de nascimento.">
 <meta name="theme-color" content="#0a3560">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -200,7 +200,7 @@
   <img src="icon.svg" alt="PrevTech">
   <div>
     <div class="brand">PREV<span>TECH</span></div>
-    <div class="subtitle">Emissão de DIRF</div>
+    <div class="subtitle">Portal do Informe de Rendimentos</div>
   </div>
 </header>
 
@@ -208,13 +208,14 @@
   <!-- Tela inicial (sem instituto no endereço) -->
   <section id="view-home" class="hidden">
     <div class="card center">
-      <h1>Baixe sua DIRF</h1>
-      <p>Demonstrativo do Imposto sobre a Renda Retido na Fonte.</p>
+      <h1>Baixe seu informe de rendimentos</h1>
+      <p>Entrega online do comprovante de rendimentos para servidores ativos, aposentados e pensionistas do RPPS.</p>
+      <p class="muted small">Informe de rendimentos (antiga DIRF).</p>
       <p class="muted">O acesso é pelo <strong>link do seu instituto de previdência</strong> —
       esta página sozinha não consulta documento nenhum.</p>
       <p class="muted">1. Abra o link ou QR Code divulgado pelo instituto (site, WhatsApp ou mural).<br>
       2. Informe seu CPF e sua data de nascimento — sem senha e sem cadastro.<br>
-      3. Baixe sua DIRF em PDF.</p>
+      3. Baixe seu informe de rendimentos em PDF.</p>
       <p class="muted">Não tem o link? Peça ao instituto de previdência do seu município.</p>
     </div>
     <div class="card">
@@ -242,8 +243,8 @@
       <div class="center">
         <div class="institute-name" id="portal-institute-name"></div>
         <div><span class="year-badge" id="portal-year"></span></div>
-        <h1 style="margin-top:14px">Baixe sua DIRF</h1>
-        <p class="muted">Informe seu CPF e sua data de nascimento.</p>
+        <h1 style="margin-top:14px">Baixe seu informe de rendimentos</h1>
+        <p class="muted">Informe de rendimentos (antiga DIRF). Informe seu CPF e sua data de nascimento.</p>
       </div>
       <form id="portal-form" class="big-form" autocomplete="off">
         <label for="portal-cpf">CPF</label>
@@ -259,7 +260,7 @@
       </form>
       <div class="hidden center" id="portal-success">
         <div class="alert alert-ok">Documento localizado!</div>
-        <a class="btn btn-primary btn-big" id="portal-download" href="#" download data-ico="download">Baixar minha DIRF</a>
+        <a class="btn btn-primary btn-big" id="portal-download" href="#" download data-ico="download">Baixar meu informe</a>
         <p class="muted small" id="portal-download-note"></p>
         <p><button class="btn-ghost" id="portal-again" type="button">Fazer outra consulta</button></p>
       </div>
@@ -276,7 +277,7 @@
     <div class="card hidden" id="inst-activation">
       <h1>Área do instituto</h1>
       <p class="muted">Ative este aparelho com o código de licença do
-      <strong>PrevTech — Emissão de DIRF</strong> recebido na compra.</p>
+      <strong>PrevTech — Portal do Informe de Rendimentos</strong> recebido na compra.</p>
       <form id="activation-form" autocomplete="off">
         <label for="activation-code">Código de licença</label>
         <input id="activation-code" type="text" autocomplete="off" spellcheck="false"
@@ -288,7 +289,7 @@
         </p>
       </form>
       <p class="muted small">O código é só da equipe do instituto. Os servidores
-      consultam a DIRF apenas com CPF e data de nascimento, sem código.</p>
+      consultam o informe apenas com CPF e data de nascimento, sem código. O código de licença continua começando com DIRF-.</p>
     </div>
 
     <div id="inst-panel" class="hidden">
@@ -315,7 +316,7 @@
           <label for="config-slug">Endereço do portal (sem espaços, só letras minúsculas, números e hífen)</label>
           <input id="config-slug" type="text" maxlength="63" placeholder="ex.: instituto-exemplo" required
                  style="text-transform:lowercase">
-          <label for="config-year">Ano da DIRF</label>
+          <label for="config-year">Ano do informe</label>
           <input id="config-year" type="number" min="2000" max="2100" step="1" required>
           <label class="check">
             <span class="switch"><input id="config-published" type="checkbox"><span class="track"></span></span>
@@ -387,14 +388,14 @@
 </div>
 
 <footer>
-  <p>PrevTech — Emissão de DIRF<br>
+  <p>PrevTech — Portal do Informe de Rendimentos<br>
   <span id="footer-institute-link"><a href="#/instituto">Área do instituto</a></span></p>
 </footer>
 
 <script id="app">
 "use strict";
-/* PrevTech — Emissão de DIRF (cliente PWA)
-   Portal público: CPF + data de nascimento. Área do instituto: código DIRF.
+/* PrevTech — Portal do Informe de Rendimentos (cliente PWA; antigo Emissão de DIRF)
+   Portal público: CPF + data de nascimento. Área do instituto: código DIRF- (prefixo mantido).
    Sem bibliotecas externas: leitura de .xlsx e .zip implementada aqui. */
 
 const API_BASE = "https://prevtech-license-server.onrender.com";
@@ -918,7 +919,7 @@ async function loadPortal() {
   try {
     const data = await api("/v1/dirf/portal/" + encodeURIComponent(portalSlug));
     $("portal-institute-name").textContent = data.institute.displayName;
-    $("portal-year").textContent = "DIRF " + data.institute.year;
+    $("portal-year").textContent = "Informe " + data.institute.year;
     hide($("portal-loading")); show($("portal-form-card"));
     hide($("portal-success")); show($("portal-form"));
     $("portal-cpf").focus();
@@ -1170,7 +1171,7 @@ async function deleteDocument(doc, button, number) {
     "Excluir o Documento " + number + " (código " + doc.sourceCode.slice(0, 10) +
     ", " + formatBytes(doc.sizeBytes) + ", importado em " +
     formatDateTimeBr(doc.createdAt || doc.updatedAt) +
-    ")? O servidor não conseguirá mais baixar a DIRF dele.");
+    ")? O servidor não conseguirá mais baixar o informe dele.");
   if (!confirmed) return;
   button.disabled = true;
   try {

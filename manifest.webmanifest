@@ -1,6 +1,6 @@
 {
   "background_color": "#ffffff",
-  "description": "Consulte e baixe sua DIRF com CPF e data de nascimento.",
+  "description": "Baixe seu informe de rendimentos com CPF e data de nascimento.",
   "display": "standalone",
   "icons": [
     {
@@ -17,9 +17,9 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "DIRF",
+  "name": "PrevTech — Portal do Informe de Rendimentos",
   "scope": ".",
-  "short_name": "DIRF",
+  "short_name": "Informe",
   "start_url": ".",
   "theme_color": "#0a3560"
 }
